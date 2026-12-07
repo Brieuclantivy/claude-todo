@@ -56,4 +56,56 @@ else
   echo "claude introuvable : mod d'affichage non installé (relancer install.sh plus tard)"
 fi
 
+# 5. Notification 1 minute avant chaque réunion (Linux avec systemd utilisateur et notify-send)
+if command -v systemctl >/dev/null && command -v notify-send >/dev/null; then
+  systemctl --user link "$REPO/systemd/todo-notif.service" >/dev/null
+  systemctl --user enable --now "$REPO/systemd/todo-notif.timer"
+  echo "Notifications de réunion activées (todo-notif.timer)"
+else
+  echo "systemctl ou notify-send introuvable : notifications de réunion non installées"
+fi
+
+# 6. Hôte natif de l'extension « Points de réunion » (extension/), pour chaque navigateur présent
+HOTE="$REPO/extension/hote/claude_todo_hote.py"
+CHROME_ID=pbnjjnalnkhkabmnfcbcmdllfldjkclo   # fixé par la clé « key » de extension/manifest.json
+if command -v python3 >/dev/null; then
+  if [ -d "$HOME/.mozilla" ]; then
+    mkdir -p "$HOME/.mozilla/native-messaging-hosts"
+    jq -n --arg p "$HOTE" '{name: "claude_todo", description: "claude-todo : réunions et points ouverts", path: $p, type: "stdio", allowed_extensions: ["claude-todo@local"]}' \
+      > "$HOME/.mozilla/native-messaging-hosts/claude_todo.json"
+    echo "Hôte natif installé pour Firefox"
+  fi
+  for d in google-chrome chromium BraveSoftware/Brave-Browser; do
+    [ -d "$HOME/.config/$d" ] || continue
+    mkdir -p "$HOME/.config/$d/NativeMessagingHosts"
+    jq -n --arg p "$HOTE" --arg o "chrome-extension://$CHROME_ID/" '{name: "claude_todo", description: "claude-todo : réunions et points ouverts", path: $p, type: "stdio", allowed_origins: [$o]}' \
+      > "$HOME/.config/$d/NativeMessagingHosts/claude_todo.json"
+    echo "Hôte natif installé pour $d"
+  done
+else
+  echo "python3 introuvable : hôte natif de l'extension non installé"
+fi
+
+# 7. Transcription des réunions enregistrées (extension/hote/enregistrement.sh) : whisper.cpp compilé
+#    localement (CPU, sans sudo), modèle large-v3-turbo q5 (~550 Mo) et modèle de détection de voix (VAD)
+WHISPER="$HOME/.local/share/claude-todo/whisper"
+WHISPER_VERSION=v1.9.6
+if command -v cmake >/dev/null && command -v g++ >/dev/null && command -v pw-record >/dev/null; then
+  mkdir -p "$WHISPER"
+  if [ ! -x "$WHISPER/whisper.cpp/build/bin/whisper-cli" ]; then
+    rm -rf "$WHISPER/whisper.cpp"
+    git clone -q --depth 1 --branch "$WHISPER_VERSION" https://github.com/ggml-org/whisper.cpp "$WHISPER/whisper.cpp"
+    cmake -S "$WHISPER/whisper.cpp" -B "$WHISPER/whisper.cpp/build" -DCMAKE_BUILD_TYPE=Release \
+      -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=OFF >/dev/null
+    cmake --build "$WHISPER/whisper.cpp/build" -j --target whisper-cli >/dev/null
+  fi
+  [ -f "$WHISPER/ggml-large-v3-turbo-q5_0.bin" ] ||
+    curl -fL# -o "$WHISPER/ggml-large-v3-turbo-q5_0.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+  [ -f "$WHISPER/ggml-silero-v5.1.2.bin" ] ||
+    curl -fL# -o "$WHISPER/ggml-silero-v5.1.2.bin" https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin
+  echo "Transcription des réunions installée ($WHISPER)"
+else
+  echo "cmake, g++ ou pw-record introuvable : enregistrement des réunions non installé"
+fi
+
 echo "Installation terminée. Relance Claude Code pour charger le hook et le mod."

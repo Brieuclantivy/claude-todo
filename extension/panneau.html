@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Points de réunion</title>
+  <link rel="stylesheet" href="panneau.css">
+</head>
+<body>
+  <header>
+    <select id="reunion" aria-label="Réunion"></select>
+    <button id="actualiser" title="Relire ~/todo">↻</button>
+  </header>
+  <p id="seance"></p>
+  <ul id="points"></ul>
+  <p id="message"></p>
+  <section id="bloc-notes" hidden>
+    <h2>Notes</h2>
+    <textarea id="notes" rows="12" placeholder="Notes de la séance, enregistrées dans ~/todo au fil de la frappe. Ctrl+V colle aussi une capture d’écran."></textarea>
+    <div class="pied">
+      <button id="copier" title="Copie les notes, précédées de la réunion et de la date, pour les coller à Claude">Copier pour Claude</button>
+      <span id="etat"></span>
+    </div>
+    <div class="pied">
+      <button id="enregistrer" title="Enregistre la réunion en local (ton micro et le son du PC), puis la transcrit sur ce PC à l'arrêt. Préviens les participants.">● Enregistrer</button>
+      <span id="etat-enregistrement"></span>
+    </div>
+    <p class="aide">À ta prochaine session Claude, il te proposera de ranger ces notes et la transcription (« range mes notes »). Pour enregistrer, préviens les participants et mets un casque : sinon le micro capte aussi le son du PC.</p>
+  </section>
+  <script src="panneau.js"></script>
+</body>
+</html>

@@ -37,6 +37,9 @@ tombe() {
   case "${mots[0]}" in
     quotidien)
       [ "$jsem" -le 5 ] ;;
+    unique)
+      # unique <AAAA-MM-JJ> : séance ponctuelle
+      [ "$date" = "${mots[1]}" ] ;;
     hebdo)
       # hebdo <jour>[,<jour>…]
       local j

@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Points de réunion (claude-todo)",
+  "version": "0.5.0",
+  "description": "Affiche dans la barre latérale les points ouverts de la réunion en cours, lus dans ~/todo, et permet d'y prendre des notes.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsw/z7zqNrXgns3PlGaGfSzxqhb4tZIVc8oVbXddfRxyoEoyXJdOUxYmLDOw0V6CIx/mzJQpiDtpX3rgpYktAJoXlzFgzBklyBwN/PviPmf7v5Pa0Yo059gYo5emwXoQ1DG+0q9h0xDkubPyBr7R2blMDOtEzFwp0O7UaQoSRRwoIVUQYk+4mbZX/CUHr92XEnRxjAqUcYhIcbeRjFD8h+AP7bUpSPJNscI0esfWUmaXDzvirW4XO2rkQzQoqn0hRFAwdxhT/xg7JUJnP9Q5cZCEDbkwGwFvPCu+OxU0m4oN+AfO16ImsclRQQ1wdsD4VQoLrXM6qleVaM1ZTJ1uiGwIDAQAB",
+  "permissions": ["nativeMessaging", "tabs", "sidePanel", "clipboardWrite"],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_title": "Points de réunion"
+  },
+  "side_panel": {
+    "default_path": "panneau.html"
+  },
+  "sidebar_action": {
+    "default_title": "Points de réunion",
+    "default_panel": "panneau.html",
+    "open_at_install": false
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "claude-todo@local",
+      "strict_min_version": "121.0"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Notification 1 minute avant les réunions de ~/todo/reunions.md (claude-todo)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.claude/skills/todo/notif-reunions.sh
+# La notification avec bouton « Rejoindre » attend le clic en arrière-plan : ne pas la tuer en fin de service
+KillMode=process
+# Pas de « Started/Finished » chaque minute dans le journal ; les erreurs du script restent visibles
+LogLevelMax=notice
+SyslogLevel=warning

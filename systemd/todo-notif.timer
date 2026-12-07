@@ -1,0 +1,9 @@
+[Unit]
+Description=Vérifie chaque minute si une réunion de ~/todo/reunions.md commence dans 1 minute (claude-todo)
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

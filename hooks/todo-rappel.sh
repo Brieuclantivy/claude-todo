@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Hook SessionStart, une seule fois par jour (état dans ~/.cache/todo-rappel/) :
 # - tâches / points de réunion ouverts du projet courant (une fois par projet) ;
-# - réunions du jour, avec leurs points ouverts et documents (une fois tous projets confondus).
+# - réunions du jour, avec leurs points ouverts et documents (une fois tous projets confondus) ;
+# - à chaque session : notes de réunion prises dans l'extension et transcriptions, pas encore rangées.
 set -u
 
 FICHIER="$HOME/todo/TODO.md"
@@ -45,6 +46,20 @@ if [ -x "$REUNIONS" ] && [ "$(cat "$ETAT/_reunions" 2>/dev/null)" != "$aujourdhu
     echo "$aujourdhui" > "$ETAT/_reunions"
   done < <("$REUNIONS" 2>/dev/null)
 fi
+
+# Notes prises dans la barre latérale de l'extension, pas encore rangées par le skill : à chaque session
+for f in "$HOME"/todo/reunions/*/*.notes.md; do
+  [ -f "$f" ] || continue
+  lignes+=("📝 Notes de réunion à ranger : $(basename "$(dirname "$f")") du $(basename "$f" .notes.md) (dis « range mes notes »)")
+done
+
+# Transcriptions de réunion enregistrées dans l'extension, pas encore nettoyées (transcriptions/<date>.md absent)
+for f in "$HOME"/todo/reunions/*/transcriptions-brutes/*.md; do
+  [ -f "$f" ] || continue
+  reunion=$(dirname "$(dirname "$f")")
+  [ -f "$reunion/transcriptions/$(basename "$f")" ] && continue
+  lignes+=("🎙️ Transcription de réunion à ranger : $(basename "$reunion") du $(basename "$f" .md) (dis « range mes notes »)")
+done
 
 [ ${#lignes[@]} -gt 0 ] || exit 0
 msg=$(printf '%s\n' "${lignes[@]}")
